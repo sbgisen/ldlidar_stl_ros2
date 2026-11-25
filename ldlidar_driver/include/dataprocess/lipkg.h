@@ -106,6 +106,12 @@ class LiPkg {
   uint64_t last_pkg_timestamp_;
   bool first_frame_;
 
+  // packet parser state, must be per-instance to support multiple lidars in one process
+  enum class ParseState { HEADER, VER_LEN, DATA };
+  ParseState parse_state_ = ParseState::HEADER;
+  uint16_t parse_count_ = 0;
+  uint8_t parse_buf_[128] = {0};
+
   LiDARFrameTypeDef pkg_;
   Points2D frame_tmp_;
   Points2D laser_scan_data_;

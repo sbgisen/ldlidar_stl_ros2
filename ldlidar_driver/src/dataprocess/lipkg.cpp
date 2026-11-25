@@ -96,39 +96,32 @@ void LiPkg::SetProductType(LDType type_number) {
 }
 
 bool LiPkg::AnalysisOne(uint8_t byte) {
-  static enum {
-    HEADER,
-    VER_LEN,
-    DATA,
-  } state = HEADER;
-  static uint16_t count = 0;
-  static uint8_t tmp[128] = {0};
-  static uint16_t pkg_count = sizeof(LiDARFrameTypeDef);
+  constexpr uint16_t pkg_count = sizeof(LiDARFrameTypeDef);
 
-  switch (state) {
-    case HEADER:
+  switch (parse_state_) {
+    case ParseState::HEADER:
       if (byte == PKG_HEADER) {
-        tmp[count++] = byte;
-        state = VER_LEN;
+        parse_buf_[parse_count_++] = byte;
+        parse_state_ = ParseState::VER_LEN;
       }
       break;
-    case VER_LEN:
+    case ParseState::VER_LEN:
       if (byte == PKG_VER_LEN) {
-        tmp[count++] = byte;
-        state = DATA;
+        parse_buf_[parse_count_++] = byte;
+        parse_state_ = ParseState::DATA;
       } else {
-        state = HEADER;
-        count = 0;
+        parse_state_ = ParseState::HEADER;
+        parse_count_ = 0;
         return false;
       }
       break;
-    case DATA:
-      tmp[count++] = byte;
-      if (count >= pkg_count) {
-        memcpy((uint8_t *)&pkg_, tmp, pkg_count);
+    case ParseState::DATA:
+      parse_buf_[parse_count_++] = byte;
+      if (parse_count_ >= pkg_count) {
+        memcpy((uint8_t *)&pkg_, parse_buf_, pkg_count);
         uint8_t crc = CalCRC8((uint8_t *)&pkg_, pkg_count - 1);
-        state = HEADER;
-        count = 0;
+        parse_state_ = ParseState::HEADER;
+        parse_count_ = 0;
         if (crc == pkg_.crc8) {
           return true;
         } else {
