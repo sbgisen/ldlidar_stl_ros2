@@ -25,7 +25,8 @@
 #include "ldlidar_driver.h"
 
 void  ToLaserscanMessagePublish(ldlidar::Points2D& src, double lidar_spin_freq, LaserScanSetting& setting,
-  rclcpp::Node::SharedPtr& node, rclcpp::Publisher<sensor_msgs::msg::LaserScan>::SharedPtr& lidarpub);
+  rclcpp::Node::SharedPtr& node, rclcpp::Publisher<sensor_msgs::msg::LaserScan>::SharedPtr& lidarpub,
+  rclcpp::Time& end_scan_time, bool& first_scan);
 
 uint64_t GetSystemTimeStamp(void);
 
@@ -41,6 +42,8 @@ class LdlidarNode : public rclcpp::Node {
   ldlidar::LDLidarDriver* ldlidarnode_ = nullptr;
   rclcpp::Publisher<sensor_msgs::msg::LaserScan>::SharedPtr publisher_;
   rclcpp::TimerBase::SharedPtr timer_;
+  rclcpp::Time end_scan_time_;
+  bool first_scan_ = true;
 };
 
 LdlidarNode::LdlidarNode(const rclcpp::NodeOptions & options) : rclcpp::Node("ldlidar_published", options) {
@@ -139,7 +142,8 @@ void LdlidarNode::OnTimer() {
   switch (ldlidarnode_->GetLaserScanData(laser_scan_points, 1500)){
     case ldlidar::LidarStatus::NORMAL:
       ldlidarnode_->GetLidarScanFreq(lidar_scan_freq);
-      ToLaserscanMessagePublish(laser_scan_points, lidar_scan_freq, setting_, node, publisher_);
+      ToLaserscanMessagePublish(laser_scan_points, lidar_scan_freq, setting_, node, publisher_,
+        end_scan_time_, first_scan_);
       break;
     case ldlidar::LidarStatus::DATA_TIME_OUT:
       RCLCPP_ERROR(node->get_logger(), "get ldlidar data is time out, please check your lidar device.");
@@ -154,12 +158,11 @@ void LdlidarNode::OnTimer() {
 RCLCPP_COMPONENTS_REGISTER_NODE(LdlidarNode)
 
 void  ToLaserscanMessagePublish(ldlidar::Points2D& src,  double lidar_spin_freq, LaserScanSetting& setting,
-  rclcpp::Node::SharedPtr& node, rclcpp::Publisher<sensor_msgs::msg::LaserScan>::SharedPtr& lidarpub) {
+  rclcpp::Node::SharedPtr& node, rclcpp::Publisher<sensor_msgs::msg::LaserScan>::SharedPtr& lidarpub,
+  rclcpp::Time& end_scan_time, bool& first_scan) {
   float angle_min, angle_max, range_min, range_max, angle_increment;
   double scan_time;
   rclcpp::Time start_scan_time;
-  static rclcpp::Time end_scan_time;
-  static bool first_scan = true;
 
   start_scan_time = node->now();
   scan_time = (start_scan_time.seconds() - end_scan_time.seconds());
