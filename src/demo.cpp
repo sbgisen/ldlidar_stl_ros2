@@ -24,6 +24,8 @@
 #include "ros2_api.h"
 #include "ldlidar_driver.h"
 
+namespace ldlidar_stl_ros2 {
+
 void  ToLaserscanMessagePublish(ldlidar::Points2D& src, double lidar_spin_freq, LaserScanSetting& setting,
   rclcpp::Node::SharedPtr& node, rclcpp::Publisher<sensor_msgs::msg::LaserScan>::SharedPtr& lidarpub,
   rclcpp::Time& end_scan_time, bool& first_scan);
@@ -150,8 +152,6 @@ void LdlidarNode::OnTimer() {
   }
 }
 
-RCLCPP_COMPONENTS_REGISTER_NODE(LdlidarNode)
-
 void  ToLaserscanMessagePublish(ldlidar::Points2D& src,  double lidar_spin_freq, LaserScanSetting& setting,
   rclcpp::Node::SharedPtr& node, rclcpp::Publisher<sensor_msgs::msg::LaserScan>::SharedPtr& lidarpub,
   rclcpp::Time& end_scan_time, bool& first_scan) {
@@ -259,6 +259,10 @@ uint64_t GetSystemTimeStamp(void) {
   auto tmp = std::chrono::duration_cast<std::chrono::nanoseconds>(tp.time_since_epoch());
   return ((uint64_t)tmp.count());
 }
+
+}  // namespace ldlidar_stl_ros2
+
+RCLCPP_COMPONENTS_REGISTER_NODE(ldlidar_stl_ros2::LdlidarNode)
 
 /********************* (C) COPYRIGHT SHENZHEN LDROBOT CO., LTD *******END OF
  * FILE ********/

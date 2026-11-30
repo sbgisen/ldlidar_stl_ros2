@@ -64,7 +64,7 @@ target_link_libraries(${PROJECT_NAME}_component pthread)
 
 # Also generates the standalone ldlidar_stl_ros2_node executable
 rclcpp_components_register_node(${PROJECT_NAME}_component
-  PLUGIN "LdlidarNode"
+  PLUGIN "ldlidar_stl_ros2::LdlidarNode"
   EXECUTABLE ${PROJECT_NAME}_node
 )
 
