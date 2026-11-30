@@ -68,7 +68,7 @@ class SerialInterfaceLinux {
   long long rx_count_;
   int32_t com_handle_;
   uint32_t com_baudrate_;
-  std::atomic<bool> is_cmd_opened_, rx_thread_exit_flag_;
+  std::atomic<bool> is_cmd_opened_{false}, rx_thread_exit_flag_{false};
   std::function<void(const char *, size_t length)> read_callback_;
   static void RxThreadProc(void *param);
 };
