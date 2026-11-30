@@ -33,13 +33,13 @@ uint64_t GetSystemTimeStamp(void);
 class LdlidarNode : public rclcpp::Node {
  public:
   explicit LdlidarNode(const rclcpp::NodeOptions & options);
-  ~LdlidarNode() override;
 
  private:
   void OnTimer();
 
   LaserScanSetting setting_;
-  ldlidar::LDLidarDriver* ldlidarnode_ = nullptr;
+  // unique_ptr: if the ctor throws, the port is closed and rx thread joined
+  std::unique_ptr<ldlidar::LDLidarDriver> ldlidarnode_;
   rclcpp::Publisher<sensor_msgs::msg::LaserScan>::SharedPtr publisher_;
   rclcpp::TimerBase::SharedPtr timer_;
   rclcpp::Time end_scan_time_;
@@ -81,7 +81,7 @@ LdlidarNode::LdlidarNode(const rclcpp::NodeOptions & options) : rclcpp::Node("ld
   node->get_parameter("angle_crop_min", setting_.angle_crop_min);
   node->get_parameter("angle_crop_max", setting_.angle_crop_max);
 
-  ldlidarnode_ = new ldlidar::LDLidarDriver();
+  ldlidarnode_ = std::make_unique<ldlidar::LDLidarDriver>();
 
   RCLCPP_INFO(node->get_logger(), "LDLiDAR SDK Pack Version is: %s", ldlidarnode_->GetLidarSdkVersionNumber().c_str());
   RCLCPP_INFO(node->get_logger(), "<product_name>: %s", product_name.c_str());
@@ -128,11 +128,6 @@ LdlidarNode::LdlidarNode(const rclcpp::NodeOptions & options) : rclcpp::Node("ld
   
   RCLCPP_INFO(node->get_logger(), "Publish topic message:ldlidar scan data.");
   timer_ = node->create_wall_timer(std::chrono::milliseconds(100), [this] { OnTimer(); });  // 10hz
-}
-
-LdlidarNode::~LdlidarNode() {
-  ldlidarnode_->Stop();
-  delete ldlidarnode_;
 }
 
 void LdlidarNode::OnTimer() {

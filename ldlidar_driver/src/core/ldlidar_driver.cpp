@@ -36,6 +36,9 @@ LDLidarDriver::LDLidarDriver()
 }
 
 LDLidarDriver::~LDLidarDriver() {
+  // Stop rx threads before freeing comm_pkg_, which their callbacks use
+  Stop();
+
   if (comm_pkg_ != nullptr) {
     delete comm_pkg_;
   }
