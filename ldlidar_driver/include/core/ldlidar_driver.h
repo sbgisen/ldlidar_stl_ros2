@@ -142,13 +142,9 @@ class LDLidarDriver {
   */
   // uint8_t GetLidarErrorCode(void);
 
-  static bool IsOk() { return is_ok_; }
-
-  static void SetIsOkStatus(bool status) { is_ok_ = status;}
   
  private:
   std::string sdk_version_number_;
-  static bool is_ok_;
   bool is_start_flag_;
   std::function<uint64_t(void)> register_get_timestamp_handle_;
   LiPkg* comm_pkg_;
