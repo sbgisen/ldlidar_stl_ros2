@@ -22,8 +22,6 @@
 
 namespace ldlidar {
 
-bool LDLidarDriver::is_ok_ = false;
-
 LDLidarDriver::LDLidarDriver() 
   : sdk_version_number_("v3.0.3"),
     is_start_flag_(false),
@@ -36,6 +34,9 @@ LDLidarDriver::LDLidarDriver()
 }
 
 LDLidarDriver::~LDLidarDriver() {
+  // Stop rx threads before freeing comm_pkg_, which their callbacks use
+  Stop();
+
   if (comm_pkg_ != nullptr) {
     delete comm_pkg_;
   }
@@ -96,8 +97,6 @@ bool LDLidarDriver::Start(LDType product_name,
   }
 
   is_start_flag_ = true;
-
-  SetIsOkStatus(true);
 
   return true;
 }
@@ -195,8 +194,6 @@ bool LDLidarDriver::Start(LDType product_name,
   }
   
   is_start_flag_ = true;
-
-  SetIsOkStatus(true);
   
   return true;
 }
@@ -211,8 +208,6 @@ bool LDLidarDriver::Stop(void) {
   comm_udp_network_->CloseSocket();
   
   is_start_flag_ = false;
-
-  SetIsOkStatus(false);
 
   return true;
 }
