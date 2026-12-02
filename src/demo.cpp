@@ -2,8 +2,8 @@
  * @file main.cpp
  * @author LDRobot (support@ldrobot.com)
  * @brief  main process App
- *         This code is only applicable to LDROBOT LiDAR LD06 products 
- * sold by Shenzhen LDROBOT Co., LTD    
+ *         This code is only applicable to LDROBOT LiDAR LD06 products
+ * sold by Shenzhen LDROBOT Co., LTD
  * @version 0.1
  * @date 2021-10-28
  *
@@ -51,16 +51,16 @@ class LdlidarNode : public rclcpp::Node {
 LdlidarNode::LdlidarNode(const rclcpp::NodeOptions & options) : rclcpp::Node("ldlidar_published", options) {
   auto node = this;
   std::string product_name;
-	std::string topic_name;
-	std::string port_name;
+  std::string topic_name;
+  std::string port_name;
   int serial_port_baudrate = 0;
   ldlidar::LDType type_name;
-	setting_.frame_id = "base_laser";
+  setting_.frame_id = "base_laser";
   setting_.laser_scan_dir = true;
   setting_.enable_angle_crop_func = false;
   setting_.angle_crop_min = 0.0;
   setting_.angle_crop_max = 0.0;
-  
+
   // declare ros2 param
   node->declare_parameter<std::string>("product_name", product_name);
   node->declare_parameter<std::string>("topic_name", topic_name);
@@ -107,7 +107,7 @@ LdlidarNode::LdlidarNode(const rclcpp::NodeOptions & options) : rclcpp::Node("ld
     throw std::runtime_error("Error, input <product_name> is illegal.");
   }
 
-  ldlidarnode_->RegisterGetTimestampFunctional(std::bind(&GetSystemTimeStamp)); 
+  ldlidarnode_->RegisterGetTimestampFunctional(std::bind(&GetSystemTimeStamp));
 
   ldlidarnode_->EnableFilterAlgorithnmProcess(true);
 
@@ -127,7 +127,7 @@ LdlidarNode::LdlidarNode(const rclcpp::NodeOptions & options) : rclcpp::Node("ld
 
   // create ldlidar data topic and publisher
   publisher_ = node->create_publisher<sensor_msgs::msg::LaserScan>(topic_name, 10);
-  
+
   RCLCPP_INFO(node->get_logger(), "Publish topic message:ldlidar scan data.");
   timer_ = node->create_wall_timer(std::chrono::milliseconds(100), [this] { OnTimer(); });  // 10hz
 }
@@ -195,11 +195,11 @@ void  ToLaserscanMessagePublish(ldlidar::Points2D& src,  double lidar_spin_freq,
     output.intensities.assign(beam_size, std::numeric_limits<float>::quiet_NaN());
     for (auto point : src) {
       float range = point.distance / 1000.f;  // distance unit transform to meters
-      float intensity = point.intensity;      // laser receive intensity 
+      float intensity = point.intensity;      // laser receive intensity
       float dir_angle = point.angle;
 
       if ((point.distance == 0) && (point.intensity == 0)) { // filter is handled to  0, Nan will be assigned variable.
-        range = std::numeric_limits<float>::quiet_NaN(); 
+        range = std::numeric_limits<float>::quiet_NaN();
         intensity = std::numeric_limits<float>::quiet_NaN();
       }
 
@@ -218,7 +218,7 @@ void  ToLaserscanMessagePublish(ldlidar::Points2D& src,  double lidar_spin_freq,
       int index = static_cast<int>(ceil((angle - angle_min) / angle_increment));
       if (index < beam_size) {
         if (index < 0) {
-          RCLCPP_ERROR(node->get_logger(), "error index: %d, beam_size: %d, angle: %f, output.angle_min: %f, output.angle_increment: %f", 
+          RCLCPP_ERROR(node->get_logger(), "error index: %d, beam_size: %d, angle: %f, output.angle_min: %f, output.angle_increment: %f",
             index, beam_size, angle, angle_min, angle_increment);
         }
 
@@ -250,11 +250,11 @@ void  ToLaserscanMessagePublish(ldlidar::Points2D& src,  double lidar_spin_freq,
     }
     lidarpub->publish(output);
     end_scan_time = start_scan_time;
-  } 
+  }
 }
 
 uint64_t GetSystemTimeStamp(void) {
-  std::chrono::time_point<std::chrono::system_clock, std::chrono::nanoseconds> tp = 
+  std::chrono::time_point<std::chrono::system_clock, std::chrono::nanoseconds> tp =
     std::chrono::time_point_cast<std::chrono::nanoseconds>(std::chrono::system_clock::now());
   auto tmp = std::chrono::duration_cast<std::chrono::nanoseconds>(tp.time_since_epoch());
   return ((uint64_t)tmp.count());
